@@ -1,4 +1,8 @@
 """Helpers shared by eval, redteam, gameday and the judges."""
+import sys
+if sys.version_info < (3, 10):
+    sys.exit(f"TalentFlow lab needs Python 3.10 or newer; this is {sys.version.split()[0]}. "
+             "Use the dev container or Codespaces, or run make with PY=<path to python3.12>.")
 import json
 import os
 import re

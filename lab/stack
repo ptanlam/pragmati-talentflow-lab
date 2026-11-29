@@ -14,6 +14,10 @@ Works with Docker Compose (Codespaces, Dev Containers, local Docker) or plain pr
   stack stats [--window 60] [--tenant T] [--slot blue] [--json]
   stack chaos llm key=value ... | chaos traffic storm=on|off exfil=on|off paused=on|off | chaos reset
 """
+import sys
+if sys.version_info < (3, 10):
+    sys.exit(f"TalentFlow lab needs Python 3.10 or newer; this is {sys.version.split()[0]}. "
+             "Use the dev container or Codespaces, or run make with PY=<path to python3.12>.")
 import argparse
 import json
 import os

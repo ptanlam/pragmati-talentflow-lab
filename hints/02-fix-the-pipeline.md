@@ -7,7 +7,7 @@ In `.github/workflows/ci.yml` and `pipeline/deploy.sh`, look for:
 - a test step that can never fail
 - a secret in the file, and a step that prints it
 - a label that skips everything
-- unpinned Python and unpinned dependencies
+- unpinned dependencies in `app/requirements.txt`
 - an image tagged `latest`
 - no database, so the tests never really ran
 - a deploy that retires the old build before traffic has moved, so requests hit a stopped slot

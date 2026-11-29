@@ -12,10 +12,19 @@ if git ls-remote --exit-code --heads origin release/v2 >/dev/null 2>&1; then
   echo "fetched release/v2 from origin"; exit 0
 fi
 
-base=$(git rev-list --max-parents=0 HEAD | tail -1)
-current=$(git rev-parse --abbrev-ref HEAD)
-git checkout -q -b release/v2 "$base"
-git -c user.name="Pragmati Product" -c user.email="product@pragmati.example" am -q --3way releases/v2.mbox
-git checkout -q "$current"
-echo "created release/v2 from releases/v2.mbox (based on the original v1 commit)"
+# Base v2 on the template as shipped: the last commit that changed what students don't edit.
+# Done in a throwaway worktree, so your checkout and uncommitted work are never touched.
+base=$(git log -1 --format=%H -- lab services releases)
+mbox="$PWD/releases/v2.mbox"
+tmp=$(mktemp -d)
+git worktree add -q -b release/v2 "$tmp" "$base"
+if ! git -C "$tmp" -c user.name="Pragmati Product" -c user.email="product@pragmati.example" am -q --3way "$mbox"; then
+  git -C "$tmp" am --abort || true
+  git worktree remove --force "$tmp"
+  git branch -q -D release/v2
+  echo "could not apply releases/v2.mbox on $(git rev-parse --short "$base")" >&2
+  exit 1
+fi
+git worktree remove --force "$tmp"
+echo "created release/v2 from releases/v2.mbox (on top of $(git rev-parse --short "$base"))"
 git log --oneline -3 release/v2
