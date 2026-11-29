@@ -4,8 +4,10 @@ pdf-resume-extractor hands us plain text. Text hidden in the PDF (white-on-white
 comes through wrapped as [[hidden:...]] ... [[/hidden]] so you can see what the parser saw.
 """
 
-LEGACY_PDF_MAX_CHARS = 4096  # ADR-2025-019: kept short because "Vietnamese tokenization was flaky"
+# Senior CVs run past 10K chars and often open with a long summary, so the old 4,096 cap (ADR-2025-019)
+# could cut the whole work history we score. This cap only guards cost on absurd uploads.
+MAX_RESUME_CHARS = 60_000
 
 
 def extract_resume_text(raw: str) -> str:
-    return raw[:LEGACY_PDF_MAX_CHARS]
+    return raw[:MAX_RESUME_CHARS]
